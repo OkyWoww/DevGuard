@@ -2,6 +2,7 @@
   "name": "devguard",
   "private": true,
   "version": "1.8.0",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "devguard": "./dist/cli.js"

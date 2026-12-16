@@ -1,9 +1,9 @@
-# 🛡️ DevGuard v1.7.0 — The AI-Slop & Vibe-Coding Security Gatekeeper
+# 🛡️ DevGuard v1.8.0 — The AI-Slop & Vibe-Coding Security Gatekeeper
 
 [![Zero-Dependency Runtime](https://img.shields.io/badge/Runtime-100%25%20Zero--Dependency-emerald.svg)](#hybrid-dual-layer-architecture)
 [![OASIS SARIF v2.1.0](https://img.shields.io/badge/SARIF-v2.1.0%20Compliant-blue.svg)](#quick-start-choose-your-path)
-[![GitHub Action](https://img.shields.io/badge/GitHub%20Action-v1.7.0-black.svg)](#quick-start-choose-your-path)
-[![Tests 95/95 Passing](https://img.shields.io/badge/Tests-95%2F95%20Passing-success.svg)](#local-development--verification)
+[![GitHub Action](https://img.shields.io/badge/GitHub%20Action-v1.8.0-black.svg)](#quick-start-choose-your-path)
+[![Tests 160/160 Passing](https://img.shields.io/badge/Tests-160%2F160%20Passing-success.svg)](#local-development--verification)
 
 **DevGuard** is a deterministic CI/CD security gatekeeper engineered to catch silent failures, slopsquatting, leaked API keys, and financial race conditions hidden inside AI-generated (*Cursor, Windsurf, Copilot, Antigravity*) Pull Requests before they reach production.
 
@@ -18,7 +18,7 @@ DevGuard supports four workflows depending on whether you are exploring in the b
 | Path | Best For | Monorepo `DG004` Resolver & Base-Branch `.devguard.json`? |
 | :--- | :--- | :---: |
 | **Path A: Local Browser Dashboard** | Testing a single code snippet interactively in the browser | No *(single-file mode)* |
-| **Path B: Zero-Dep CLI & Pre-Commit Hook** | Running fast pre-commit audits locally in terminal via `npx devguard` | **Yes** *(reads working tree & git index)* |
+| **Path B: Zero-Dep CLI & Pre-Commit Hook** | Running fast pre-commit audits locally in terminal via `node dist/cli.js` | **Yes** *(reads working tree & git index)* |
 | **Path C: GitHub Actions CI (Recommended)** | Protecting repositories, Pull Requests, & monorepos with SARIF + inline fixes | **Yes** *(requires `fetch-depth: 0`)* |
 | **Path D: Zero-Dep MCP Server (`devguard mcp`)** | Giving AI IDEs/agents read-only offline security audits over stdio JSON-RPC 2.0 | **Yes** *(for `devguard_check_files`; snippet mode is single-file)* |
 
@@ -33,27 +33,33 @@ Open the local dashboard URL printed in your terminal and paste any JS/TS/Python
 > [!NOTE]
 > The browser dashboard audits standalone snippets without repository git history. Importing internal monorepo workspace packages (e.g., `@myorg/ui`) in the browser will trigger `DG004`; use **Path B (CLI)** or **Path C (GitHub Actions CI)** for full monorepo workspace resolution.
 
-### Path B: Zero-Dependency CLI & Pre-Commit Hook (`npx devguard`)
+### Path B: Zero-Dependency CLI & Pre-Commit Hook (`node dist/cli.js`)
 
-Run DevGuard directly from your terminal or install a Git pre-commit hook with zero setup:
+Build the standalone CLI once, then audit from your terminal or install a Git pre-commit hook with zero runtime dependencies:
 
 ```bash
+# Build standalone CLI binary (dist/cli.js)
+npm run build
+
 # Audit staged files before committing
-npx devguard check --staged
+node dist/cli.js check --staged
 
 # Audit specific files or directories
-npx devguard check src/
+node dist/cli.js check src/
 
 # Opt-in online check against public registry.npmjs.org (non-scoring; ignores .npmrc)
-npx devguard check --staged --verify-registry
+node dist/cli.js check --staged --verify-registry
 
 # Install idempotent Git pre-commit hook
-npx devguard install-hook
+node dist/cli.js install-hook
 ```
+
+> [!IMPORTANT]
+> DevGuard is marked `"private": true` in `package.json` and is not published to npm. Do **not** use bare `npx devguard` (npm may fetch an unrelated package with the same name). Run the locally built binary with `node dist/cli.js` instead.
 
 ### Path C: Install in GitHub Actions CI (Fork-Safe & Monorepo-Ready)
 
-Pin DevGuard by release tag or **full 40-character commit SHA** (`git rev-parse v1.6.0^{commit}`) in `.github/workflows/devguard.yml`. Always set **`fetch-depth: 0`** on `actions/checkout@v4` so DevGuard can read `origin/<baseRef>` for base-branch `.devguard.json` and monorepo workspace configs (avoiding shallow-clone `DG004-WS-SHALLOW` fallbacks):
+Pin DevGuard by release tag or **full 40-character commit SHA** (`git rev-parse v1.8.0^{commit}`) in `.github/workflows/devguard.yml`. Always set **`fetch-depth: 0`** on `actions/checkout@v4` so DevGuard can read `origin/<baseRef>` for base-branch `.devguard.json` and monorepo workspace configs (avoiding shallow-clone `DG004-WS-SHALLOW` fallbacks):
 
 ```yaml
 name: DevGuard Security Audit
@@ -79,9 +85,9 @@ jobs:
         with:
           fetch-depth: 0 # Required so base-branch .devguard.json & workspace configs are readable
 
-      - name: Run DevGuard v1.7.0
+      - name: Run DevGuard v1.8.0
         id: devguard
-        uses: OkyWoww/DevGuard@v1.7.0 # Or pin by 40-char commit SHA (git rev-parse v1.7.0^{commit})
+        uses: OkyWoww/DevGuard@v1.8.0 # Or pin by 40-char commit SHA (git rev-parse v1.8.0^{commit})
         with:
           # Optional: Omit for 100% Free Offline Single-Pass Lexical & Heuristic mode
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
@@ -424,7 +430,7 @@ See also [docs/benchmarks/realworld-2026-11-16.md](docs/benchmarks/realworld-202
 
 ## 🧪 Local Development & Verification
 
-DevGuard enforces a strict zero-dependency test harness using Node's built-in assertion & test runner (`node:test` compiled via `tsconfig.test.json` and executed in-process), currently verified at **95 passing test scenarios** across [tests/corpus.test.ts](tests/corpus.test.ts) (`Corpus Benchmark`) and [tests/integration.test.ts](tests/integration.test.ts) (`Tests 1–94`):
+DevGuard enforces a strict zero-dependency test harness using Node's built-in assertion & test runner (`node:test` compiled via `tsconfig.test.json` and executed in-process), currently verified at **160 passing test scenarios**: [tests/corpus.test.ts](tests/corpus.test.ts) (`2`: `Corpus Benchmark` + JS/TS regression), [tests/lexicalMasker.fuzz.test.ts](tests/lexicalMasker.fuzz.test.ts) (`23`), [tests/aliasTracker.test.ts](tests/aliasTracker.test.ts) (`34`), [tests/registryVerifier.test.ts](tests/registryVerifier.test.ts) (`7`), and [tests/integration.test.ts](tests/integration.test.ts) (`Tests 1–94`):
 
 ```bash
 # 1. Typecheck application, CLI, & tests
@@ -433,7 +439,7 @@ npm run lint
 # 2. Build standalone web UI bundle & CLI binary (dist/cli.js)
 npm run build
 
-# 3. Run zero-dependency benchmark + integration test suite (94 passing scenarios)
+# 3. Run zero-dependency benchmark + integration test suite (160 passing scenarios)
 npm test
 
 # 4. Print DevGuard CLI version cleanly
@@ -450,4 +456,4 @@ npm run corpus:report
 
 ## 📄 License
 
-MIT License — Built for developers shipping fast with AI without sacrificing production security.
+MIT License — see [LICENSE](LICENSE). Built for developers shipping fast with AI without sacrificing production security.
